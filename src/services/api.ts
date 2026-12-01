@@ -3,17 +3,23 @@ import { Ledger, StockItem, Voucher, Company, User, UserRole, TrackingDetail, Tr
 import { INITIAL_LEDGERS, INITIAL_ITEMS, INITIAL_COMPANY } from '../constants';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { validateVoucherEntries } from '../utils/voucherValidation.js';
+import { isLocalDemoAllowed } from '../utils/localDemoAccess.js';
+
+export const isLocalDemoEnabled = isLocalDemoAllowed(import.meta.env);
 
 class BackendAPI {
-  private useLocalStorageFallback = !isSupabaseConfigured;
+  private useLocalStorageFallback = isLocalDemoEnabled && !isSupabaseConfigured;
 
   public enableLocalMode() {
+    if (!isLocalDemoEnabled) {
+      throw new Error('Local demo mode is disabled for this deployment.');
+    }
     this.useLocalStorageFallback = true;
     localStorage.setItem('prism_erp_force_local', 'true');
   }
 
   constructor() {
-    if (localStorage.getItem('prism_erp_force_local') === 'true') {
+    if (isLocalDemoEnabled && localStorage.getItem('prism_erp_force_local') === 'true') {
       this.useLocalStorageFallback = true;
     }
   }
@@ -42,9 +48,12 @@ class BackendAPI {
       localStorage.setItem('prism_erp_session', JSON.stringify(user));
       return user;
     }
-    const { data, error } = await supabase!.auth.signInWithPassword({ email, password });
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Configure the Supabase URL and anon key before signing in.');
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) this.handleError(error);
-    const { data: profile } = await supabase!.from('profiles').select('*').eq('id', data.user.id).single();
+    const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
     return { id: data.user!.id, email: data.user!.email!, name: profile?.name || email.split('@')[0], role: (profile?.role as UserRole) || 'Staff' };
   }
 
@@ -54,7 +63,10 @@ class BackendAPI {
       localStorage.setItem('prism_erp_session', JSON.stringify(user));
       return user;
     }
-    const { data, error } = await supabase!.auth.signUp({ email, password, options: { data: { name, role } } });
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Configure the Supabase URL and anon key before creating an account.');
+    }
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, role } } });
     if (error) this.handleError(error);
     return { id: data.user!.id, email: data.user!.email!, name, role };
   }
