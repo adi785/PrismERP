@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Mail, ArrowRight, Building2, Plus, LogOut, ChevronRight, ChevronDown, Hash, Calendar, MapPin, Loader2, UserCircle, X, Eye, EyeOff, Lock, User, AlertCircle, Info, Shield, CheckCircle2, MonitorOff, Send, Check, Moon, Sun } from 'lucide-react';
 import { UserRole } from '../types';
-import { api } from '../services/api';
+import { api, isLocalDemoEnabled } from '../services/api';
 
 const Auth: React.FC<{ store: any }> = ({ store }) => {
   const [email, setEmail] = useState('');
@@ -93,6 +93,7 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
   };
 
   const handleBypassToLocal = () => {
+    if (!isLocalDemoEnabled) return;
     setLoading(true);
     api.enableLocalMode();
     store.login(email || "demo@prism.erp", "password")
@@ -301,7 +302,7 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
                     )}
                   </button>
                   
-                  {mode === 'login' && (
+                  {mode === 'login' && isLocalDemoEnabled && (
                     <button 
                       type="button"
                       onClick={handleBypassToLocal}

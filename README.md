@@ -128,6 +128,8 @@ npm install
 
 The current Supabase project URL and public anon key are configured in `src/services/supabase.ts`. Replace them with your own project's values when self-hosting. Never put a service-role key or Gemini API key in frontend code or Vite environment variables.
 
+Local storage demo mode is enabled automatically in Vite development builds. In production, the bypass is hidden and ignored unless you explicitly set `VITE_ENABLE_LOCAL_DEMO=true` at build time. Enable it only for a disposable demo deployment; it creates browser-local sample data and does not authenticate or authorize access to Supabase.
+
 4. Run
 ```bash
 npm run dev
