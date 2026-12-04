@@ -118,6 +118,7 @@ function directionFromType(value) {
   return null;
 }
 
+/** @returns {import('../types').ParsedBankStatement} */
 export function parseBankStatementCsv(input) {
   const records = parseCsvRecords(input);
   if (records.length < 2) throw new Error('The CSV must contain a header and at least one transaction row.');
