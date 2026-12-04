@@ -46,7 +46,7 @@ create table if not exists public.bank_statement_lines (
   direction text not null check (direction in ('debit', 'credit')),
   row_number integer not null check (row_number > 0),
   match_status text not null default 'unmatched' check (match_status in ('unmatched', 'matched')),
-  matched_voucher_id uuid references public.vouchers(id) on delete set null,
+  matched_voucher_id uuid references public.vouchers(id) on delete restrict,
   matched_at timestamptz,
   matched_by uuid,
   check ((match_status = 'matched') = (matched_voucher_id is not null)),
