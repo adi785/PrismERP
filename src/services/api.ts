@@ -18,6 +18,10 @@ class BackendAPI {
     localStorage.setItem('prism_erp_force_local', 'true');
   }
 
+  public isUsingLocalStorageFallback(): boolean {
+    return this.useLocalStorageFallback;
+  }
+
   constructor() {
     if (isLocalDemoEnabled && localStorage.getItem('prism_erp_force_local') === 'true') {
       this.useLocalStorageFallback = true;

@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Command, ArrowRight, BookOpen, Package, Receipt, Plus, BarChart3, Calculator, BrainCircuit, X } from 'lucide-react';
+import { Search, Command, ArrowRight, BookOpen, Package, Receipt, Plus, BarChart3, Calculator, BrainCircuit, Landmark, X } from 'lucide-react';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -18,6 +18,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, setVie
     { id: 'v-purch', label: 'Record Purchase Bill', icon: <Plus size={16} />, action: () => setView('purchases') },
     { id: 'v-ledg', label: 'View Chart of Accounts', icon: <BookOpen size={16} />, action: () => setView('ledgers') },
     { id: 'v-stock', label: 'Open Inventory Master', icon: <Package size={16} />, action: () => setView('stock') },
+    { id: 'v-bank', label: 'Open Bank Reconciliation', icon: <Landmark size={16} />, action: () => setView('banking') },
     { id: 'v-tax', label: 'Open Tax Center', icon: <Calculator size={16} />, action: () => setView('tax-center') },
     { id: 'v-ai', label: 'Talk to AI Analyst', icon: <BrainCircuit size={16} />, action: () => setView('ai') },
   ], [setView]);
