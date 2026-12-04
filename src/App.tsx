@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect, ErrorInfo, ReactNode, Component, FC } from 'react';
 import { 
-  LayoutDashboard, 
+  LayoutDashboard,
+  Landmark, 
   FileText, 
   Package, 
   BookOpen, 
@@ -53,8 +54,9 @@ import CommandPalette from './components/CommandPalette';
 import ImportCenter from './components/ImportCenter';
 import FloatingAssistant from './components/FloatingAssistant';
 import ProductReturns from './components/ProductReturns';
+import Banking from './modules/banking/Banking';
 
-type View = 'dashboard' | 'ledgers' | 'stock' | 'vouchers' | 'daybook' | 'ai' | 'billing' | 'purchases' | 'returns' | 'reports' | 'stock-adjustment' | 'tax-center' | 'import-center';
+type View = 'dashboard' | 'ledgers' | 'stock' | 'vouchers' | 'daybook' | 'ai' | 'billing' | 'purchases' | 'returns' | 'reports' | 'stock-adjustment' | 'tax-center' | 'import-center' | 'banking';
 
 interface ErrorBoundaryProps { children?: ReactNode; }
 interface ErrorBoundaryState { hasError: boolean; error: Error | null; }
@@ -147,6 +149,7 @@ const App: FC = () => {
       case 'stock-adjustment': return <StockAdjustment store={store} onComplete={() => setCurrentView('stock')} />;
       case 'vouchers': return <VoucherEntry store={store} onComplete={() => setCurrentView('daybook')} />;
       case 'daybook': return <DayBook store={store} />;
+      case 'banking': return <Banking store={store} />;
       case 'billing': return <Billing store={store} onComplete={() => setCurrentView('daybook')} />;
       case 'purchases': return <Purchases store={store} onComplete={() => setCurrentView('daybook')} />;
       case 'returns': return <ProductReturns store={store} onComplete={() => setCurrentView('daybook')} />;
@@ -187,6 +190,9 @@ const App: FC = () => {
               <NavItem active={currentView === 'billing'} onClick={() => setCurrentView('billing')} icon={<Receipt size={18} />} label="Sales Invoicing" />
               <NavItem active={currentView === 'purchases'} onClick={() => setCurrentView('purchases')} icon={<ShoppingCart size={18} />} label="Purchase Bills" />
               <NavItem active={currentView === 'returns'} onClick={() => setCurrentView('returns')} icon={<RotateCcw size={18} />} label="Returns" />
+            </NavGroup>
+            <NavGroup label="Banking">
+              <NavItem active={currentView === 'banking'} onClick={() => setCurrentView('banking')} icon={<Landmark size={18} />} label="Bank Reconciliation" />
             </NavGroup>
             <NavGroup label="Compliance">
               <NavItem active={currentView === 'tax-center'} onClick={() => setCurrentView('tax-center')} icon={<Scale size={18} />} label="Tax Center" />
