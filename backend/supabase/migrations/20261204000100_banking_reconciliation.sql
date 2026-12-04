@@ -160,7 +160,7 @@ drop policy if exists bank_accounts_owner_select on public.bank_accounts;
 create policy bank_accounts_owner_select on public.bank_accounts
 for select to authenticated
 using (exists (
-  select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()
+  select 1 from public.companies c where c.id = bank_accounts.company_id and c.owner_id = auth.uid()
 ));
 
 drop policy if exists bank_accounts_owner_insert on public.bank_accounts;
@@ -168,15 +168,15 @@ create policy bank_accounts_owner_insert on public.bank_accounts
 for insert to authenticated
 with check (
   created_by = auth.uid()
-  and exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
-  and exists (select 1 from public.ledgers l where l.id = ledger_id and l.company_id = company_id and l.type = 'Asset')
+  and exists (select 1 from public.companies c where c.id = bank_accounts.company_id and c.owner_id = auth.uid())
+  and exists (select 1 from public.ledgers l where l.id = bank_accounts.ledger_id and l.company_id = bank_accounts.company_id and l.type = 'Asset')
 );
 
 drop policy if exists bank_statements_owner_select on public.bank_statements;
 create policy bank_statements_owner_select on public.bank_statements
 for select to authenticated
 using (exists (
-  select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()
+  select 1 from public.companies c where c.id = bank_statements.company_id and c.owner_id = auth.uid()
 ));
 
 drop policy if exists bank_statements_owner_insert on public.bank_statements;
@@ -184,15 +184,15 @@ create policy bank_statements_owner_insert on public.bank_statements
 for insert to authenticated
 with check (
   imported_by = auth.uid()
-  and exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
-  and exists (select 1 from public.bank_accounts a where a.id = bank_account_id and a.company_id = company_id)
+  and exists (select 1 from public.companies c where c.id = bank_statements.company_id and c.owner_id = auth.uid())
+  and exists (select 1 from public.bank_accounts a where a.id = bank_statements.bank_account_id and a.company_id = bank_statements.company_id)
 );
 
 drop policy if exists bank_statement_lines_owner_select on public.bank_statement_lines;
 create policy bank_statement_lines_owner_select on public.bank_statement_lines
 for select to authenticated
 using (exists (
-  select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()
+  select 1 from public.companies c where c.id = bank_statement_lines.company_id and c.owner_id = auth.uid()
 ));
 
 drop policy if exists bank_statement_lines_owner_insert on public.bank_statement_lines;
@@ -201,18 +201,18 @@ for insert to authenticated
 with check (
   match_status = 'unmatched'
   and matched_voucher_id is null
-  and exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
-  and exists (select 1 from public.bank_statements s where s.id = statement_id and s.company_id = company_id)
+  and exists (select 1 from public.companies c where c.id = bank_statement_lines.company_id and c.owner_id = auth.uid())
+  and exists (select 1 from public.bank_statements s where s.id = bank_statement_lines.statement_id and s.company_id = bank_statement_lines.company_id)
 );
 
 drop policy if exists bank_statement_lines_owner_update on public.bank_statement_lines;
 create policy bank_statement_lines_owner_update on public.bank_statement_lines
 for update to authenticated
 using (exists (
-  select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()
+  select 1 from public.companies c where c.id = bank_statement_lines.company_id and c.owner_id = auth.uid()
 ))
 with check (
-  exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
+  exists (select 1 from public.companies c where c.id = bank_statement_lines.company_id and c.owner_id = auth.uid())
 );
 
 revoke all on public.bank_accounts from anon, authenticated;

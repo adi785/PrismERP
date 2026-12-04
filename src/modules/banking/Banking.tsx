@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle, ArrowDownLeft, ArrowUpRight, Banknote, Check, CheckCircle2,
-  ChevronDown, CircleHelp, FileSpreadsheet, Landmark, Link2, Loader2,
-  Plus, RefreshCw, Search, ShieldCheck, Upload, X
+  AlertCircle, ArrowDownLeft, ArrowUpRight, CheckCircle2, CircleHelp,
+  FileSpreadsheet, Landmark, Loader2, Plus, RefreshCw, Search, Upload, X
 } from 'lucide-react';
 import { bankingService } from './services/bankingService';
 import { parseBankStatementCsv, sha256File } from './utils/bankStatementCsv.js';
@@ -46,13 +45,6 @@ const Banking: React.FC<BankingProps> = ({ store }) => {
   const bankLedgers = (store.ledgers || []).filter((ledger: any) =>
     ledger.type === 'Asset' && (String(ledger.group).toLowerCase().includes('bank') || String(ledger.name).toLowerCase().includes('bank'))
   );
-
-  const refreshAccounts = async () => {
-    if (!companyId) return;
-    const result = await bankingService.getAccounts(companyId);
-    setAccounts(result);
-    setSelectedAccountId(current => result.some(account => account.id === current) ? current : (result[0]?.id || ''));
-  };
 
   const refreshStatements = async (accountId: string, preferredId?: string) => {
     if (!companyId || !accountId) {
