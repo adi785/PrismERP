@@ -73,7 +73,11 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
         setStep('select');
       } else {
         await store.signup(email, password, name, role);
-        setIsAwaitingVerification(true);
+        if (api.isUsingLocalStorageFallback()) {
+          setStep('select');
+        } else {
+          setIsAwaitingVerification(true);
+        }
       }
     } catch (err: any) {
       const msg = err.message || "";
@@ -92,18 +96,40 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
     }
   };
 
-  const handleBypassToLocal = () => {
+  const handleBypassToLocal = async () => {
     if (!isLocalDemoEnabled) return;
     setLoading(true);
-    api.enableLocalMode();
-    store.login(email || "demo@prism.erp", "password")
-      .then(() => {
-        setStep('select');
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
+    setError(null);
+    try {
+      api.enableLocalMode();
+      await store.login(email || "demo@prism.erp", "password");
+      setIsAwaitingVerification(false);
+      setStep('select');
+    } catch (err: any) {
+      setError(err.message || "Unable to start the local preview demo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleContinueAfterVerification = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // A verified Supabase account must sign in; repeating signUp would not verify it.
+      await store.login(email, password);
+      setIsAwaitingVerification(false);
+      setStep('select');
+    } catch (err: any) {
+      const message = err.message || "";
+      setError(
+        message.toLowerCase().includes('email not confirmed')
+          ? "This email is still unverified. Open the verification link first, or use the preview demo below."
+          : message || "Unable to sign in. Please check your credentials."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCreateCompany = async (e: React.FormEvent) => {
@@ -148,21 +174,44 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
                   <span className="text-slate-900 font-bold underline">{email}</span>. <br/>
                   Please click the link in your inbox to activate your account.
                 </p>
+                {error && (
+                  <div role="alert" className="mb-5 rounded-2xl border border-rose-100 bg-rose-50 p-4 text-left text-xs font-bold text-rose-600">
+                    {error}
+                  </div>
+                )}
                 <div className="space-y-4">
                   <button 
-                    onClick={handleAuth}
+                    type="button"
+                    onClick={handleContinueAfterVerification}
                     disabled={loading}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-5 rounded-2xl font-black flex items-center justify-center gap-3 transition-all shadow-xl shadow-blue-600/20"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-5 rounded-2xl font-black flex items-center justify-center gap-3 transition-all shadow-xl shadow-blue-600/20 disabled:opacity-60"
                   >
                     {loading ? <Loader2 className="animate-spin" size={20} /> : "I've Verified, Continue"}
                   </button>
                   <button 
-                    onClick={() => { setIsAwaitingVerification(false); setMode('login'); }}
+                    type="button"
+                    onClick={() => { setIsAwaitingVerification(false); setMode('login'); setError(null); }}
                     className="w-full py-4 text-slate-400 font-bold text-xs uppercase tracking-widest hover:text-slate-600 transition-colors"
                   >
                     Return to Login
                   </button>
                 </div>
+                {isLocalDemoEnabled && (
+                  <div className="mt-7 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 text-left">
+                    <p className="text-xs font-black uppercase tracking-widest text-blue-700">Preview environment</p>
+                    <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600">
+                      Can't receive a verification email? Continue with isolated browser-local sample data. This does not verify or activate a Supabase account.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleBypassToLocal}
+                      disabled={loading}
+                      className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-xs font-black uppercase tracking-widest text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                    >
+                      {loading ? <Loader2 className="mx-auto animate-spin" size={18} /> : "Continue with Preview Demo"}
+                    </button>
+                  </div>
+                )}
                 <div className="mt-10 p-4 bg-slate-50 rounded-2xl flex items-start gap-3 text-left">
                   <Info className="text-blue-500 shrink-0" size={18} />
                   <p className="text-[11px] font-medium text-slate-500 leading-tight">
