@@ -351,13 +351,18 @@ const Auth: React.FC<{ store: any }> = ({ store }) => {
                     )}
                   </button>
                   
-                  {mode === 'login' && isLocalDemoEnabled && (
-                    <button 
+                  {isLocalDemoEnabled && (
+                    <button
                       type="button"
                       onClick={handleBypassToLocal}
-                      className="w-full py-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors text-center"
+                      disabled={loading}
+                      className="w-full py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-blue-500 transition-colors text-center disabled:opacity-60"
                     >
-                      Bypass to Local Storage Demo
+                      {loading
+                        ? "Starting Preview Demo..."
+                        : mode === 'signup'
+                          ? "Continue with Preview Demo"
+                          : "Bypass to Local Storage Demo"}
                     </button>
                   )}
                 </form>
