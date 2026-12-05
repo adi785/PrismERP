@@ -139,6 +139,7 @@ class BackendAPI {
       return found || null;
     }
     const { data, error } = await supabase!.from('companies').select('*').eq('id', cid).maybeSingle();
+    if (error) this.handleError(error);
     return data ? this.mapCompany(data) : null;
   }
 
