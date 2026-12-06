@@ -57,7 +57,8 @@ class BackendAPI {
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) this.handleError(error);
-    const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
+    if (profileError) this.handleError(profileError);
     return { id: data.user!.id, email: data.user!.email!, name: profile?.name || email.split('@')[0], role: (profile?.role as UserRole) || 'Staff' };
   }
 
@@ -81,9 +82,11 @@ class BackendAPI {
       try { return session ? JSON.parse(session) : null; } catch { return null; }
     }
     if (!supabase) return null;
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError) this.handleError(authError);
     if (!user) return null;
-    const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    if (profileError) this.handleError(profileError);
     return { id: user.id, email: user.email!, name: profile?.name || user.email!.split('@')[0], role: (profile?.role as UserRole) || 'Staff' };
   }
 
