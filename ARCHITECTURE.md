@@ -25,8 +25,8 @@ PrismERP is a full-stack ERP system built on modern web technologies. This docum
 - **Framework**: React 18.3.1 (Hooks-based)
 - **Language**: TypeScript 5.8.2
 - **Build Tool**: Vite 6.2.0
-- **State**: Zustand
-- **UI**: Tailwind CSS
+- **State**: React hooks and component state (no Zustand dependency is declared in `package.json`)
+- **UI**: Tailwind utility classes loaded from the Tailwind CDN in `index.html` (not a bundled Tailwind build)
 - **Icons**: Lucide React
 - **Charts**: Recharts
 - **HTTP Client**: Supabase JS Client
@@ -86,16 +86,9 @@ Multi-tenant architecture with company-level data isolation and Row-Level Securi
 
 ## API Endpoints
 
-### REST API Base
-```
-/rest/v1/
-├── /auth/              - Authentication
-├── /companies/         - Company management
-├── /ledgers/          - General ledger
-├── /vouchers/         - Vouchers
-├── /stock_items/      - Inventory
-└── /reports/          - Financial reports
-```
+### Supabase data access
+
+The browser application uses `@supabase/supabase-js` from `src/services/supabase.ts` to authenticate and query the configured Supabase project. The client exposes Supabase Auth and PostgREST APIs; the repository does not define a separate custom REST server for the listed ERP resources. The Gemini proxy is a Supabase Edge Function at `/functions/v1/gemini-proxy`.
 
 ### Edge Functions
 
@@ -126,10 +119,10 @@ Database migration files and the previously documented `analyze-financials`, `fo
 - Gemini API key stored only as a Supabase Edge Function secret; never bundled by Vite
 
 ### Data Protection
-- AES-256 encryption at rest
-- TLS 1.3 encryption in transit
-- Secure session handling
-- Audit logging
+- Supabase Auth persists and refreshes browser sessions through the configured Supabase client.
+- The frontend contains a Supabase publishable/anon key; it is not a service-role credential. Database authorization must be enforced by verified RLS policies.
+- Gemini credentials are stored as Edge Function secrets, not frontend variables.
+- Encryption-at-rest algorithms, TLS versions, backup guarantees, and application-wide audit logging are provider/deployment properties that are not established by this repository. Verify them against the deployed Supabase/Vercel configuration before making compliance or security claims.
 
 ---
 
