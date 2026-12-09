@@ -239,8 +239,10 @@ class BackendAPI {
       }
       throw new Error("Item not found");
     }
+    const cid = localStorage.getItem('prism_erp_company_id');
+    if (!cid) throw new Error('Select a company before updating stock items.');
     const mapped = this.mapToStockTable(updates);
-    const { data, error } = await supabase!.from('stock_items').update(mapped).eq('id', id).select().single();
+    const { data, error } = await supabase!.from('stock_items').update(mapped).eq('id', id).eq('company_id', cid).select().single();
     if (error) this.handleError(error);
     return this.mapStockItem(data);
   }
@@ -251,7 +253,9 @@ class BackendAPI {
       await this.saveToLocal('stock_items', items.filter(i => i.id !== id));
       return;
     }
-    const { error } = await supabase!.from('stock_items').delete().eq('id', id);
+    const cid = localStorage.getItem('prism_erp_company_id');
+    if (!cid) throw new Error('Select a company before deleting stock items.');
+    const { error } = await supabase!.from('stock_items').delete().eq('id', id).eq('company_id', cid);
     if (error) this.handleError(error);
   }
 
